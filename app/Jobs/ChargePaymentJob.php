@@ -17,10 +17,26 @@ class ChargePaymentJob implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public $tries = 10;     // retry storm
-    public $backoff = 0;    // hammer provider
+
+    /**
+     * NOTE: changed the value from 0 to 5 seconds, to simulate a real-world scenario.
+     * We don't need to keep calling the payment provider for a short time.
+     *
+     * NOTE: Some payment providers (Stripe) have callback webhooks that notify us of the payment status.
+     * We can also use those instead of polling the payment provider.
+     */
+    public $backoff = 5;    // hammer provider
     public $timeout = 120;  // ties up workers
 
-    public function __construct(public Order $order) {}
+    /**
+     * NOTE: Introduced the $order property to hold the Order instance.
+     * This allows us to access the order details in the job handler.
+     */
+    public $order;
+
+    public function __construct(public $orderId) {
+        $this->order = Order::find($this->orderId);
+    }
 
     public function handle(): void
     {
@@ -35,8 +51,8 @@ class ChargePaymentJob implements ShouldQueue
             'provider' => 'mockpay',
             'reference' => $reference,
             'status' => 'success',
-            'request_payload' => json_encode(['amount' => $this->order->total]),
-            'response_payload' => json_encode(['ok' => true, 'ref' => $reference]),
+            'request_payload' => ['amount' => $this->order->total],
+            'response_payload' => ['ok' => true, 'ref' => $reference],
         ]);
 
         $this->order->payment_reference = $reference;

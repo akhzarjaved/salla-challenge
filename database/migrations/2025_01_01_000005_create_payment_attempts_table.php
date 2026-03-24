@@ -10,7 +10,11 @@ return new class extends Migration {
         Schema::create('payment_attempts', function (Blueprint $table) {
             $table->id();
 
-            $table->unsignedBigInteger('order_id');
+            /**
+             * NOTE: Added a foreign key constraint on 'order_id' with cascade delete.
+             * This ensures related records are automatically removed when an order is deleted.
+             */
+            $table->foreignId('order_id')->constrained()->cascadeOnDelete();
             $table->string('provider');
             $table->string('reference')->nullable();
             $table->string('status');

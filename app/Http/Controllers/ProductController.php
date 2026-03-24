@@ -9,10 +9,14 @@ class ProductController extends Controller
 {
     public function index(Request $request)
     {
-        $products = Product::all();
+        /**
+         * NOTE: Eager load the 'vendor' relationship to prevent N+1 query issues.
+         * Pagination is applied (20 products per page) to reduce database load.
+         */
+        $products = Product::with(['vendor'])->paginate(20);
 
         foreach ($products as $p) {
-            $p->computed = strtoupper($p->name) . ' - ' . ($p->vendor?->name ?? '');
+            $p->append('computed');
         }
 
         return response()->json($products);
@@ -22,6 +26,14 @@ class ProductController extends Controller
     {
 
         $product = Product::find($id);
+
+        /**
+         * NOTE: Returns a 404 response if the product is not found.
+         * This ensures the user sees a 404 page instead of an uncaught exception.
+         */
+        if (!$product) {
+            abort(404, "Product not found");
+        }
 
         return view('product', ['product' => $product, 'title' => $product->name]);
     }

@@ -7,4 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 class PaymentAttempt extends Model
 {
     protected $guarded = [];
+
+    protected $casts = [
+        'request_payload' => 'array',
+        'response_payload' => 'array',
+    ];
 }

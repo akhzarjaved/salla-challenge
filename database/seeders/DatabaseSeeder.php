@@ -17,7 +17,7 @@ class DatabaseSeeder extends Seeder
                 'vendor_id' => $vendor->id,
                 'name' => 'Product ' . $i,
                 'sku' => 'SKU-' . $i,
-                'price' => (string) rand(10, 500), // string on purpose
+                'price' => rand(10, 500), // string on purpose
                 'metadata' => json_encode(['i' => $i]),
             ]);
         }

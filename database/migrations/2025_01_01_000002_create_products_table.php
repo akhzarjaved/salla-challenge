@@ -10,9 +10,17 @@ return new class extends Migration {
         Schema::create('products', function (Blueprint $table) {
             $table->id();
 
-            $table->unsignedBigInteger('vendor_id')->nullable();
+            /**
+             * NOTE: Added a foreign key constraint on 'vendor_id' with cascade delete.
+             * This ensures related records are automatically removed when an vendor is deleted.
+             */
+            $table->foreignId('vendor_id')->constrained()->cascadeOnDelete();
             $table->string('name');
-            $table->string('sku');
+
+            /**
+             * NOTE: Added a unique constraint on 'sku'.
+             */
+            $table->string('sku')->unique();
 
             $table->string('price');
             $table->longText('metadata')->nullable();

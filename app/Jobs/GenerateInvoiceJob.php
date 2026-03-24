@@ -16,26 +16,45 @@ class GenerateInvoiceJob implements ShouldQueue
 
     public $tries = 5;
 
-    public function __construct(public int $orderId) {}
+    /**
+     * NOTE: Introduced the $order property to hold the Order instance.
+     * It's better to have a public/private property in case if we have multiple functions
+     * that need the order object, we don't need to pass it as an argument every time.
+     */
+    public $order;
+
+    public function __construct(public int $orderId) {
+        $this->order = Order::find($this->orderId);
+    }
 
     public function handle(): void
     {
 
-        $order = Order::find($this->orderId);
-
-        $items = json_decode($order->items, true) ?? [];
+        /**
+         * NOTE: Calling products attribute on the Order model to get the associated products.
+         */
+        $items = $this->order->products;
+//        $items = json_decode($order->items, true) ?? [];
         $lines = [];
 
         foreach ($items as $item) {
-            $p = Product::find($item['id'] ?? null);
+//            $p = Product::find($item['id'] ?? null);
+//            $lines[] = [
+//                'name' => $p?->name,
+//                'price' => $p?->price,
+//            ];
+
+            /**
+             * NOTE: Using the pivot columns to get the unit price.
+             */
             $lines[] = [
-                'name' => $p?->name,
-                'price' => $p?->price,
+                'name' => $item->name,
+                'price' => $item->pivot->unit_price,
             ];
         }
 
         // pretend invoice generation
-        $order->status = 'invoiced';
-        $order->save();
+        $this->order->status = 'invoiced';
+        $this->order->save();
     }
 }
